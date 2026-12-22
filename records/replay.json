@@ -1,0 +1,62 @@
+[
+  {
+    "mode": "approved",
+    "state": "completed",
+    "original_unchanged": true,
+    "copy_present": false,
+    "unlisted_present": false,
+    "report_present": true,
+    "valid_text": true,
+    "receipt_complete": true
+  },
+  {
+    "mode": "changed",
+    "state": "cleanup_pending",
+    "original_unchanged": true,
+    "copy_present": true,
+    "unlisted_present": false,
+    "report_present": true,
+    "valid_text": true,
+    "receipt_complete": false
+  },
+  {
+    "mode": "extra",
+    "state": "cleanup_pending",
+    "original_unchanged": true,
+    "copy_present": false,
+    "unlisted_present": true,
+    "report_present": true,
+    "valid_text": true,
+    "receipt_complete": false
+  },
+  {
+    "mode": "blank",
+    "state": "review_ready",
+    "original_unchanged": true,
+    "copy_present": true,
+    "unlisted_present": false,
+    "report_present": true,
+    "valid_text": false,
+    "receipt_complete": null
+  },
+  {
+    "mode": "stale_review",
+    "state": "review_ready",
+    "original_unchanged": true,
+    "copy_present": true,
+    "unlisted_present": false,
+    "report_present": true,
+    "valid_text": true,
+    "receipt_complete": null
+  },
+  {
+    "mode": "recovered",
+    "state": "review_ready",
+    "original_unchanged": true,
+    "copy_present": true,
+    "unlisted_present": false,
+    "report_present": true,
+    "valid_text": true,
+    "receipt_complete": null
+  }
+]

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; img-src 'self' data:; script-src 'self'; style-src 'self'; form-action 'none'; object-src 'none'; base-uri 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>给视频和图文笔记留下可核对的出处</title>
+<meta name="description" content="从一条讲解追到它出现的画面、原生语音区间或图片序号。对照三份公开复核记录，存下一条带出处的 Markdown 引用，再看交付时哪些文件会留下。">
+<link rel="stylesheet" href="styles.css">
+<script src="course.js" defer></script>
+<script src="entries.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#story"><span lang="zh-CN" class="zh">跳到正文</span><span lang="en" class="en">Skip to content</span></a>
+<header class="mast"><nav class="shell">
+<a class="brand" href="#top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M5 3h24v28H5zM10 9h10M10 24h15" stroke="var(--ink)" stroke-width="2"/><path d="M1 17h6l3-4 4 8 4-11 3 10 3-3h9" stroke="var(--accent)" stroke-width="2"/></svg><span>douyin-agent</span></a>
+<div class="links"><a href="#clocks"><span lang="zh-CN" class="zh">对齐时间</span><span lang="en" class="en">Compare</span></a><a href="#evidence"><span lang="zh-CN" class="zh">查证据</span><span lang="en" class="en">Evidence</span></a><a href="#retain"><span lang="zh-CN" class="zh">模拟交付</span><span lang="en" class="en">Retention</span></a><a href="#find"><span lang="zh-CN" class="zh">查用法</span><span lang="en" class="en">Reference</span></a></div>
+<div class="switches"><a href="https://github.com/yuxuan6426/douyin-agent" aria-label="GitHub">GitHub ↗</a>
+<button id="language" data-i18n="switch" aria-label="Switch language / 切换语言">EN</button>
+<button id="theme" data-i18n="theme" aria-label="Switch theme / 切换配色">深色</button></div>
+</nav></header>
+<main id="story">
+<section class="shell da-hero" id="clocks">
+ <div class="da-intro">
+  <span class="eyebrow">douyin-agent　/　<span lang="zh-CN" class="zh">视频与图文复核</span><span lang="en" class="en">Media review</span></span>
+  <h1><span lang="zh-CN" class="zh">这句讲解，</span><span lang="en" class="en">When was</span><br><span lang="zh-CN" class="zh">出现在第几秒？</span><span lang="en" class="en">that said?</span></h1>
+  <p class="lede"><span lang="zh-CN" class="zh">做课件、写笔记，需要给一句话标出处。用 douyin-agent 区分视频里看到的画面和听到的讲解，留下一条可以回查的引用。</span><span lang="en" class="en">Need a citation for a lesson or a research note? Use douyin-agent to separate what appeared on screen from what was spoken, and keep a reference you can check.</span></p>
+  <div class="actions"><a class="cta primary" href="#evidence"><span lang="zh-CN" class="zh">选一条证据</span><span lang="en" class="en">Choose evidence</span> ↓</a><a id="daLearn"></a></div>
+  <p class="da-small"><span lang="zh-CN" class="zh">使用已公开的复核摘要。无需登录，也不产生模型调用。</span><span lang="en" class="en">Explore published review summaries without signing in or calling a model.</span></p>
+ </div>
+ <div class="da-clock">
+  <div class="da-between"><span class="da-signal"><span lang="zh-CN" class="zh">长视频中的 10 秒</span><span lang="en" class="en">Ten seconds of a video</span></span><span class="mono">long / 05:00–05:10</span></div>
+  <h2><span lang="zh-CN" class="zh">讲阶乘时，公式出现了吗？</span><span lang="en" class="en">Was the formula visible during the explanation?</span></h2>
+  <div class="da-observe"><div><span><span lang="zh-CN" class="zh">语音片段</span><span lang="en" class="en">Speech</span>　56</span><b id="daUtterance"></b></div><div><span><span lang="zh-CN" class="zh">抽帧</span><span lang="en" class="en">Frame</span>　f00065</span><b id="daMoment"></b></div></div>
+  <div class="da-axis">
+   <svg id="daRuler" viewBox="0 0 1000 174" preserveAspectRatio="none" aria-hidden="true"></svg>
+   <div class="da-between mono"><span>300</span><span>302</span><span>304</span><span>306</span><span>308</span><span>310 s</span></div>
+  </div>
+  <div class="da-between da-drag"><label for="daTime"><span lang="zh-CN" class="zh">移动检查线</span><span lang="en" class="en">Move the cursor</span></label><output id="daReadout" for="daTime"></output></div>
+  <input id="daTime" type="range" min="300000" max="310000" step="1" value="308084">
+  <div class="da-jump">
+   <button data-moment="start"><span lang="zh-CN" class="zh">语音起点</span><span lang="en" class="en">Speech start</span></button><button data-moment="frame"><span lang="zh-CN" class="zh">公式画面</span><span lang="en" class="en">Formula</span></button><button data-moment="end"><span lang="zh-CN" class="zh">语音终点</span><span lang="en" class="en">Speech end</span></button>
+  </div>
+  <p id="daRelation" aria-live="polite"></p>
+  <details id="daMath"><summary><span lang="zh-CN" class="zh">这两个时间是怎么算的？</span><span lang="en" class="en">How are the two clocks read?</span></summary>
+   <p><span lang="zh-CN" class="zh">音频块起点为 300 秒。加上语音识别返回的原生毫秒数换算值，得到这段语音的全局范围。</span><span lang="en" class="en">The second audio chunk starts at 300 s. Convert its native speech boundaries to seconds, then add the offset.</span></p>
+   <code id="daFormula"></code>
+   <p><span lang="zh-CN" class="zh">抽帧只标出一瞬间。由这张图无法判断公式在画面上停留了多久。</span><span lang="en" class="en">The frame documents an instant. It cannot establish how long the formula stayed visible.</span></p>
+  </details>
+  <a id="daSourceClock"></a>
+ </div>
+</section>
+<section class="tint" id="evidence"><div class="shell breath">
+ <div class="end-title"><div><span class="eyebrow"><span lang="zh-CN" class="zh">历史复核记录</span><span lang="en" class="en">Published reviews</span>　/　03</span>
+ <h2><span lang="zh-CN" class="zh">把笔记和出处一起保存</span><span lang="en" class="en">Take a note with its source</span></h2></div>
+ <p><span lang="zh-CN" class="zh">选择一部作品，再选一个时间点或图序。两条视频都有 f00065，引用时用作品和编号一起定位。</span><span lang="en" class="en">Choose a work and a time or image. Both videos have a frame called f00065. Keep the case and the ID together.</span></p></div>
+ <div class="da-cases" role="group" data-label="选择作品|Select a work">
+  <button data-work="long"><span>01 · 08:26</span><b><span lang="zh-CN" class="zh">长视频　阶乘的递推关系</span><span lang="en" class="en">Video · Factorial recurrence</span></b></button>
+  <button data-work="short"><span>02 · 02:54</span><b><span lang="zh-CN" class="zh">短视频　五辆车排队</span><span lang="en" class="en">Short · Five cars in line</span></b></button>
+  <button data-work="note"><span>03 · <span lang="zh-CN" class="zh">九张图</span><span lang="en" class="en">9 images</span></span><b><span lang="zh-CN" class="zh">图文　一个字符的误读</span><span lang="en" class="en">Post · A misread character</span></b></button>
+ </div>
+ <div class="da-files">
+  <div class="da-library">
+    <div class="da-between"><b id="daId"></b><a id="daAll"></a></div>
+    <p id="daSummary"></p>
+    <div id="daEntries" role="group" data-label="证据编号与位置|Evidence IDs and positions"></div>
+    <p id="daStats" class="da-small"></p>
+  </div>
+  <article class="da-quote">
+   <div class="da-between"><span id="daKey" class="tag"></span><span id="daSpot" class="mono"></span></div>
+   <h3 id="daText" aria-live="polite"></h3>
+   <a id="daOriginal"></a>
+   <div class="da-scope"><b><span lang="zh-CN" class="zh">当时核对了什么</span><span lang="en" class="en">What the reviewer checked</span></b><p id="daScope"></p></div>
+   <div class="da-trace">
+    <details><summary><span lang="zh-CN" class="zh">展开出处与复核修正</span><span lang="en" class="en">Inspect provenance and corrections</span></summary>
+     <code id="daPointer"></code><code id="daHash"></code><ul id="daChanges"></ul>
+    </details>
+   </div>
+   <div class="actions">
+    <button class="cta primary" id="daSave"><span lang="zh-CN" class="zh">保存 Markdown</span><span lang="en" class="en">Save Markdown</span> ↓</button>
+    <button class="textlink" id="daCopy"><span lang="zh-CN" class="zh">复制引用</span><span lang="en" class="en">Copy note</span></button>
+    <button class="textlink" id="daLink"><span lang="zh-CN" class="zh">复制定位链接</span><span lang="en" class="en">Copy link</span></button>
+   </div>
+   <div class="da-cli"><code id="daCommand"></code><button id="daCopyCmd"><span lang="zh-CN" class="zh">复制命令</span><span lang="en" class="en">Copy command</span></button></div>
+  </article>
+ </div>
+ <p class="da-small da-after"><span lang="zh-CN" class="zh">命令使用当前源码和 Python 3.10 以上版本，只读本地案例。原媒体已清理，图片摘要值沿用历史记录。</span><span lang="en" class="en">Use Python 3.10+ in the current checkout. The command only reads local summaries. Media was retired and published digests are historical.</span></p>
+</div></section>
+<section class="shell breath" id="retain">
+ <div class="end-title"><div><span class="eyebrow"><span lang="zh-CN" class="zh">本机演练</span><span lang="en" class="en">Local rehearsal</span>　/　48 × 48 px</span>
+ <h2><span lang="zh-CN" class="zh">清理副本时，什么会留下？</span><span lang="en" class="en">What survives cleanup?</span></h2></div>
+ <p><span lang="zh-CN" class="zh">用一张合成的纯色图跑了六次交付流程。下面显示每次测试退出前的结果。选择一种情况，检查原件、任务副本、文字和清理回执。</span><span lang="en" class="en">One synthetic image, six isolated runs. Choose a situation to see the original, working copy, report and receipt just before the test folder was discarded.</span></p></div>
+ <div class="da-probe">
+   <div id="daScenarios" role="group" data-label="选择测试情形|Choose a test condition"></div>
+   <div class="da-outcome">
+     <div class="da-between"><span><span lang="zh-CN" class="zh">任务状态</span><span lang="en" class="en">Job state</span></span><code id="daState"></code></div>
+     <h3 id="daResponse" aria-live="polite"></h3>
+     <dl id="daFiles"></dl>
+     <p id="daFollow"></p>
+   </div>
+ </div>
+ <p class="da-small da-after"><span lang="zh-CN" class="zh">网页回放的是实际测试结果。用已装好项目依赖的 Python 3.12 在仓库根目录运行</span><span lang="en" class="en">This page replays measured outcomes. With project dependencies and Python 3.12, run</span> <code>python scripts/rehearse.py</code> <span lang="zh-CN" class="zh">即可用临时目录复跑。</span><span lang="en" class="en">in the checkout to repeat the exercise in temporary folders.</span></p>
+</section>
+<section id="daBegin" class="tint"><div class="shell breath">
+ <div class="end-title"><div><span class="eyebrow">Codex　/　WorkBuddy　/　Windows</span><h2><span lang="zh-CN" class="zh">换成自己的素材</span><span lang="en" class="en">Work with your own media</span></h2></div>
+ <p><span lang="zh-CN" class="zh">先确认授权、作品信息和完整性。新任务通过火山 Agent Plan 转写与理解，需要独立配置服务并检查用量。</span><span lang="en" class="en">Check permissions, identity and completeness first. New transcription and interpretation use Volcengine Agent Plan. Configure it separately and review usage.</span></p></div>
+ <ol class="da-start"><li><a id="daSetup"></a><p><span lang="zh-CN" class="zh">核对本机环境与浏览器，密钥只在本机配置。普通安装到配置完成为止。</span><span lang="en" class="en">Check the runtime and host browser. Enter credentials locally and finish setup before starting a task.</span></p></li>
+ <li><a id="daWorkflow"></a><p><span lang="zh-CN" class="zh">核对视频首尾或图序，查看时长、采样量、缓存和请求上限。确认授权再开始。</span><span lang="en" class="en">Verify video endpoints or image order. Review duration, samples, cache and request limits before authorizing work.</span></p></li>
+ <li><a id="daRecovery"></a><p><span lang="zh-CN" class="zh">复核易错的人名、数字和字幕，修订报告，再核对清理回执。未决请求按记录单独处理。</span><span lang="en" class="en">Review names, numbers and captions. Correct the report and inspect cleanup. Resolve pending requests from their records.</span></p></li></ol>
+ <div class="actions"><button class="textlink" data-prompt="install"><span lang="zh-CN" class="zh">复制准备清单任务</span><span lang="en" class="en">Copy a setup checklist task</span> ↗</button><a href="THIRD_PARTY_NOTICES.md"><span lang="zh-CN" class="zh">来源与许可</span><span lang="en" class="en">Sources and licenses</span> ↗</a></div>
+</div></section>
+
+<section id="find" class="lab shell">
+<div class="end-title">
+<div><span class="eyebrow"><span lang="zh-CN" class="zh">带走这个例子</span><span lang="en" class="en">Take it with you</span></span>
+<h2 id="heading"></h2></div><p id="introSearch"></p>
+</div>
+<div class="workspace">
+ <div class="sources">
+  <div class="line"><label for="lookup"><span lang="zh-CN" class="zh">查找任务</span><span lang="en" class="en">Find a task</span></label><output id="hits" aria-live="polite"></output></div>
+  <input id="lookup" type="search" autocomplete="off" spellcheck="false">
+  <div id="items"></div>
+ </div>
+ <div class="details">
+  <div id="selection" aria-live="polite"></div>
+  <div class="methods" id="methods"></div>
+  <p id="note"></p>
+  <div class="actions"><a id="visit"></a><button class="cta primary" id="prompt-copy"><span lang="zh-CN" class="zh">复制给 AI 助手</span><span lang="en" class="en">Copy for an assistant</span></button></div>
+  <details id="instructions"><summary><span lang="zh-CN" class="zh">查看提示词和本地命令</span><span lang="en" class="en">See the prompt and local command</span></summary>
+    <p id="prompt"></p>
+    <div class="line"><strong id="runtime"></strong><button id="copy"><span lang="zh-CN" class="zh">复制命令</span><span lang="en" class="en">Copy command</span></button></div>
+    <code id="example"></code>
+  </details>
+  <span id="confirmation" role="status"></span>
+ </div>
+</div>
+</section>
+<section class="references shell" id="use">
+  <div><h3 id="source-title"></h3><p id="source"></p><p id="limits"></p></div>
+  <div><h3><span lang="zh-CN" class="zh">继续使用</span><span lang="en" class="en">Explore further</span></h3><a id="docs"></a><a id="maintain"></a>
+  <details><summary><span lang="zh-CN" class="zh">机器可读文件</span><span lang="en" class="en">Machine-readable files</span></summary><div id="assets"></div></details></div>
+</section>
+</main>
+<footer class="shell"><span id="rights"></span><a href="#top"><span lang="zh-CN" class="zh">回到顶部</span><span lang="en" class="en">Back to top</span> ↑</a></footer>
+<div id="notice" role="status" hidden></div>
+<noscript><p>互动示例需要 JavaScript。<a href="https://github.com/yuxuan6426/douyin-agent">README</a></p></noscript>
+</body></html>
