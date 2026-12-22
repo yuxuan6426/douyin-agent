@@ -91,6 +91,61 @@ class Tests(unittest.TestCase):
   self.assertTrue(p.exists()); self.assertFalse(da.clean_owned(self.w,self.j)); self.assertFalse(p.exists())
  def test_expired_media_does_not_release_pending(self):
   self.owned(); da.state(self.j,'failed',expires_at='2000-01-01T00:00:00+00:00'); da.write(self.w/'cache/x.pending.json',{'job':self.j.name,'charge':{'requests':1}}); da.cleanup(self.w); self.assertTrue((self.w/'cache/x.pending.json').exists())
+ def test_unknown_file_blocks_cleanup_receipt_until_reviewed(self):
+  self.owned(); self.text_results(); stray=self.j/'unlisted.bin'; stray.write_bytes(b'keep')
+  report=da.finalize(self.w,A(job=self.j)); receipt=da.read(self.j/'cleanup.json')
+  self.assertFalse(receipt['complete']); self.assertEqual(receipt['errors'],report['cleanup_errors'])
+  self.assertEqual(stray.read_bytes(),b'keep')
+  stray.rename(self.w/'preserved.bin'); da.finalize(self.w,A(job=self.j))
+  self.assertTrue(da.read(self.j/'cleanup.json')['complete'])
+  self.assertEqual(da.read(self.j/'state.json')['status'],'completed')
+ def test_review_ready_does_not_expire_from_previous_attempt(self):
+  original=self.owned()
+  da.state(self.j,'failed',expires_at='2000-01-01T00:00:00+00:00')
+  da.state(self.j,'processing'); da.state(self.j,'review_ready')
+  self.assertEqual(da.cleanup(self.w),[])
+  self.assertTrue(original.exists()); self.assertNotIn('expires_at',da.read(self.j/'state.json'))
+ def test_existing_review_with_stale_expiry_stays_readable(self):
+  original=self.owned()
+  da.write(self.j/'state.json',{'status':'review_ready','expires_at':'2000-01-01T00:00:00+00:00'})
+  self.assertEqual(da.cleanup(self.w),[]); self.assertTrue(original.exists())
+ def test_expiry_only_records_one_success(self):
+  original=self.owned(); da.state(self.j,'failed',expires_at='2000-01-01T00:00:00+00:00')
+  self.assertEqual(len(da.cleanup(self.w)),1); self.assertFalse(original.exists())
+  first=da.read(self.j/'state.json'); self.assertTrue(first['media_retired'])
+  self.assertNotIn('expires_at',first); self.assertEqual(da.cleanup(self.w),[])
+  self.assertEqual(da.read(self.j/'state.json'),first)
+ def test_expired_unknown_file_kept_and_pending(self):
+  original=self.owned(); keep=self.j/'unlisted.wav';keep.write_bytes(b'keep')
+  da.state(self.j,'failed',expires_at='2000-01-01T00:00:00+00:00')
+  da.cleanup(self.w)
+  self.assertFalse(original.exists());self.assertTrue(keep.exists())
+  self.assertEqual(da.read(self.j/'state.json')['status'],'cleanup_pending')
+  self.assertFalse(da.read(self.j/'cleanup.json')['complete'])
+ def test_blank_report_prevents_media_retirement(self):
+  original=self.owned(); self.text_results()
+  (self.j/'analysis.md').write_text('   ',encoding='utf-8')
+  check=da.read(self.j/'review.json');check['analysis_sha256']=da.sha(self.j/'analysis.md');da.write(self.j/'review.json',check)
+  with self.assertRaisesRegex(ValueError,'empty_analysis'): da.finalize(self.w,A(job=self.j))
+  self.assertTrue(original.exists())
+ def test_validate_native_clock_consistency(self):
+  original=self.owned(); self.text_results()
+  da.write(self.j/'metadata.json',{'schema_version':2,'kind':'video','duration':506.21678})
+  segment={'start':301.64,'end':308.72,'offset':300,'timing':'native_plus_offset','native':{'start_time':1640,'end_time':8720}}
+  da.write(self.j/'segments.json',[segment]); self.assertTrue(da.validate(self.j)['valid'])
+  for changes in [{'start':308.084},{'offset':0},{'native':{'start_time':1640}},{'offset':True}]:
+   da.write(self.j/'segments.json',[{**segment,**changes}])
+   self.assertIn('native_timestamp_mismatch',da.validate(self.j)['errors'])
+   with self.assertRaises(ValueError): da.finalize(self.w,A(job=self.j))
+   self.assertTrue(original.exists())
+ def test_unreadable_evidence_cannot_pass_validation(self):
+  self.text_results()
+  for value in [None,{},['bad'],[{'start':True,'end':1}],[{'start':'0','end':0}]]:
+   da.write(self.j/'segments.json',value)
+   self.assertFalse(da.validate(self.j)['valid'])
+  da.write(self.j/'segments.json',[])
+  (self.j/'understanding.json').write_text('{',encoding='utf-8')
+  self.assertIn('invalid_understanding.json',da.validate(self.j)['errors'])
  def test_stray_binary_prevents_completed(self):
   self.owned(); self.text_results(); (self.j/'unknown.bin').write_bytes(b'owned?'); da.finalize(self.w,A(job=self.j)); self.assertEqual(da.read(self.j/'state.json')['status'],'cleanup_pending')
  def test_cleaned_preview_needs_no_media(self):

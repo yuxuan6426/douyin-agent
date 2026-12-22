@@ -1,13 +1,51 @@
-[简体中文](README.md) · English
-
-> **v2.5.1 candidate**: ordered setup, Chrome/Edge platform selection, mandatory local Key wait and fault manuals. Recipient ordinary-setup/fresh-chat validation gates publication. Normal setup finishes at configuration.
-
-![douyin-agent: Understand videos. Keep the knowledge.](docs/assets/hero-en.png)
-
 # douyin-agent
+
+[简体中文](README.md) · [Product tour](https://yuxuan6426.github.io/douyin-agent/?lang=en) · [Source lookup](docs/agent.en.md) · [Agent](AGENTS.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/reuse/cover-en-dark.svg">
+  <img src="docs/reuse/cover-en-light.svg" width="100%" alt="Review video and image evidence · 301.640 — 308.720 s">
+</picture>
 
 A multi-platform video/image-post skill orchestrated by desktop agents including Codex and WorkBuddy. Supply a topic, shared URL or local media. Verify identity and completeness, use Volcengine Agent Plan for transcription and understanding, review evidence, retain Markdown/JSON and clean task-owned media.
 
+## Turn video and image notes into citations you can check
+
+Trace a claim to a sampled frame, timed speech or a numbered image. Inspect three published reviews, save a Markdown citation and check which files remain after handoff.
+
+**Try without an account**　[Check speech timing](https://yuxuan6426.github.io/douyin-agent/?lang=en#clocks) · [Save a note](https://yuxuan6426.github.io/douyin-agent/?lang=en#evidence) · [Try six retention cases](https://yuxuan6426.github.io/douyin-agent/?lang=en#retain) · [Offline guide](docs/evidence.en.md)
+
+Use Python 3.10+ at the root of this checkout. No installation required. List fifteen published records, retrieve the speech evidence and print a Markdown citation for the frame.
+
+```sh
+python scripts/read_case.py --lang en
+python scripts/read_case.py long speech-56 --lang en
+python scripts/read_case.py long f00065 --lang en --markdown
+```
+
+<details><summary>Copy a review request for your agent</summary>
+
+> Use a checkout of https://github.com/yuxuan6426/douyin-agent. Read AGENTS.md, preserve local changes and run `python scripts/reuse.py show speech` at the root. Use the chunk offset and native values to reconstruct segment 56. Compare it with f00065 and label the two clocks separately. Cite the command and source lines. Identify anything unverified. Use published records offline. Avoid login, media acquisition, paid calls and cleanup of real workspaces.
+
+Local lookup requires Python 3.10+ and works offline.
+
+```sh
+python scripts/reuse.py list
+python scripts/reuse.py show speech
+python scripts/read_case.py long speech-56
+```
+
+Speech spans 301.640–308.720 s. The frame is at 308.084 s. [Inspect source](https://github.com/yuxuan6426/douyin-agent/blob/main/docs/cases/long.json#L77)
+
+[agent.json](agent.json) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [Tasks and checks](docs/agent.en.md)
+
+</details>
+
+## Working with your own material
+
+> **v2.5.1 candidate** · Ordered setup, browser selection, the local key step and fault guides are under review. Ordinary installation ends at setup. Release still requires a second device and a fresh chat.
+
+![douyin-agent: Understand videos. Keep the knowledge.](docs/assets/hero-en.png)
 
 Supports Douyin, YouTube, Xiaohongshu, TikTok and Bilibili videos/public image posts, including selected Bilibili parts. Media comes through free parser sites; accounts support browsing and identity checks.
 
@@ -131,7 +169,7 @@ Historical real [short-video](docs/cases/short.en.md), [long-video](docs/cases/l
 
 [AGENTS.md](AGENTS.md), [SKILL.md](SKILL.md), [machine index](docs/agent/index.json) and [llms.txt](llms.txt) route by intent. The [OKF Wiki](wiki/index.md) provides modular knowledge; private cases stay local. Original code uses [MIT](LICENSE); see [third-party notices](THIRD_PARTY_NOTICES.md). Third-party works retain their existing rights.
 
-This run verified parser acquisition, understanding, review and cleanup for Douyin, YouTube, Xiaohongshu and Bilibili video/selected part/image post. Full-playback evidence is listed separately. Real Chrome/Edge combinations, WorkBuddy bridge repair and v2.5.0 clean-device installation remain pending; see [v2.5.0 evidence](wiki/shared/acceptance/v25.md).
+The v2.5.0 records cover parser acquisition, understanding, review and cleanup for Douyin, YouTube, Xiaohongshu and Bilibili video/selected part/image post. Full-playback evidence is listed separately. Real Chrome/Edge combinations, WorkBuddy bridge repair and v2.5.0 clean-device installation remain pending; see [v2.5.0 evidence](wiki/shared/acceptance/v25.md).
 
 
 The v2.5.1 runtime candidate adds stage diagnostics, explicit request recovery, parser-file receipts and bounded dependency Range recovery. See [runtime coverage](wiki/shared/acceptance/runfix-v251.md) and [request recovery](wiki/en/operations/recovery.md). Candidate verification and release gates are separate; v2.5.1 is not yet tagged.

@@ -52,10 +52,10 @@
 1. 从用户给出的 [GitHub](https://github.com/yuxuan6426/douyin-agent) 或 [GitCode](https://gitcode.com/yuxuan6426/douyin-agent) 获取同一版本的普通目录，核对 `SKILL.md`、`delivery.json`、脚本和锁文件。记录来源与版本；不混用镜像文件。
 2. 确认宿主技能目录。工作区与技能目录分开：有 D: 时建议 `D:\douyin-agent`，否则选择其他可写短路径。新增名称使用短 ASCII；工作区根路径不超过 85 字符，为任务后缀预留空间，完整路径不超过 160 字符。
 3. 检查用户所选 Windows PowerShell 5.1、PowerShell 7 或 Git Bash 的实际路径与版本，复用系统或宿主随附工具；检查已有 Conda（基础 Python 3.10+）和 FFmpeg/FFprobe。安装器复用 Conda 并在工作区创建独立 Python 3.12 环境。缺少 Conda 时打开 [Miniconda 官方说明](https://www.anaconda.com/docs/getting-started/miniconda/install)；FFmpeg 获取方式以 [官方入口](https://ffmpeg.org/download.html) 为准。需要用户安装的步骤具体指出，不用缺配置触发收费请求。
-4. 在仓库根执行，替换为实际目录：
+4. 在仓库根目录运行。先确认实际工作区，再替换示例路径。安装器优先复用匹配的已安装目录，否则按 Codex 的默认位置安装。另选位置时用 `-SkillDir` 或 `--skill-dir` 传入已确认的路径。
 
 ```powershell
-./install.ps1 -Workspace 'D:\douyin-agent' -SkillDir 'C:\Users\YOUR_USER\.codex\skills\douyin-agent'
+./install.ps1 -Workspace 'D:\douyin-agent' -TargetHost codex
 ```
 
 `setup.ps1 -Workspace WORKSPACE` 是已有源码的环境重建入口；它不等同于把技能安装进宿主发现目录。需要显式指定已安装 Conda 时，setup 支持 `-Conda CONDA_EXE`。
@@ -64,7 +64,7 @@
 Git Bash 使用同一安装核心：
 
 ```bash
-bash ./install.sh --workspace '/d/douyin-agent' --skill-dir '/c/Users/YOUR_USER/.codex/skills/douyin-agent'
+bash ./install.sh --workspace '/d/douyin-agent' --host codex
 ```
 
 Conda 顺序为显式 `-Conda` / `--conda` → `CONDA_EXE` → PATH → 用户目录与 ProgramData 的常见 Miniconda/Anaconda/Miniforge 位置。Git Bash 接受 `/d/...` 和 Windows 路径，含空格需加引号；不要用 WSL Bash 替代。运行时直接使用工作区解释器，无需激活 Conda。

@@ -32,7 +32,8 @@ def state(job, status, **extra):
     p=job/'state.json'; d=read(p) if p.exists() else {}
     if status in ('failed','interrupted') and not d.get('expires_at'):
         d['expires_at']=(datetime.now(timezone.utc)+timedelta(hours=24)).isoformat()
-    if status=='completed': d.pop('expires_at',None)
+    if status in ('completed','review_ready','expired_media_cleaned') or extra.get('media_retired') is True:
+        d.pop('expires_at',None)
     d.update(status=status,updated_at=now(),**extra); write(p,d); return d
 
 def locked(w):
@@ -450,23 +451,82 @@ def clean_owned(w,job):
             if sha(p)!=r['sha256']: raise ValueError('Ownership hash mismatch')
             p.unlink()
         except (OSError,ValueError) as e: errors.append({'path':str(p),'reason':str(e)})
-    write(job/'cleanup.json',{'at':now(),'errors':errors,'complete':not errors}); return errors
+    # Every caller gets the same result as cleanup.json, including on expiry.
+    reported={Path(error['path']) for error in errors}
+    for path in sorted(job.rglob('*')):
+        if path.is_file() and path.suffix.lower() not in ('.md','.json') and path not in reported:
+            errors.append({'path':path.relative_to(job).as_posix(),
+                           'reason':'Unregistered non-text file; retained for host review'})
+    write(job/'cleanup.json',{'at':now(),'errors':errors,'complete':not errors})
+    return errors
+
+def nonnegative(value):
+    if isinstance(value,bool) or not isinstance(value,(int,float)):
+        return False
+    try:
+        return math.isfinite(value) and value>=0
+    except OverflowError:
+        return False
+
+def native_clock_matches(segment):
+    """Native ASR values are milliseconds relative to the audio chunk."""
+    native=segment.get('native')
+    offset=segment.get('offset')
+    if not isinstance(native,dict) or not nonnegative(offset):
+        return False
+    for key in ('start','end'):
+        milliseconds=native.get(key+'_time')
+        if not nonnegative(milliseconds):
+            return False
+        if not math.isclose(segment[key],offset+milliseconds/1000,rel_tol=0,abs_tol=1e-6):
+            return False
+    return True
 
 def validate(job):
     errors=[]
-    for name in ['analysis.md','segments.json','understanding.json']:
-        if not (job/name).exists(): errors.append('missing_'+name)
-    m=read(job/'metadata.json'); prev=-1
-    for s in read(job/'segments.json') if (job/'segments.json').exists() else []:
-        if not 0<=s['start']<=s['end']<=m['duration']+.2 or s['start']<prev: errors.append('invalid_timestamp')
+    records={}
+    for name in ('analysis.md','metadata.json','segments.json','understanding.json'):
+        path=job/name
+        if not path.is_file():
+            errors.append('missing_'+name)
+            continue
+        try:
+            if name=='analysis.md':
+                if not path.read_text(encoding='utf-8-sig').strip():
+                    errors.append('empty_analysis')
+            else:
+                data=read(path)
+                if name=='segments.json' and not isinstance(data,list):
+                    errors.append('invalid_'+name)
+                elif name=='metadata.json' and not isinstance(data,dict):
+                    errors.append('invalid_'+name)
+                elif name=='understanding.json' and not isinstance(data,(dict,list)):
+                    errors.append('invalid_'+name)
+                else:
+                    records[name]=data
+        except (OSError,ValueError):
+            errors.append('invalid_'+name)
+    duration=records.get('metadata.json',{}).get('duration')
+    prev=-1
+    for s in records.get('segments.json',[]):
+        if not (isinstance(s,dict) and nonnegative(s.get('start')) and nonnegative(s.get('end'))
+                and nonnegative(duration) and prev<=s['start']<=s['end']<=duration+.2):
+            errors.append('invalid_timestamp')
+            continue
+        if s.get('timing')=='native_plus_offset' and not native_clock_matches(s):
+            errors.append('native_timestamp_mismatch')
         prev=s['start']
     for p in job.rglob('*'):
-        if p.is_file() and p.suffix in ('.md','.json'):
-            text=p.read_text(encoding='utf-8-sig')
+        if p.is_file() and p.suffix.lower() in ('.md','.json'):
+            try:
+                text=p.read_text(encoding='utf-8-sig')
+            except (OSError,UnicodeError):
+                errors.append('unreadable_text')
+                continue
             if re.search(r'data:(?:image|audio|video)/[^;]+;base64,',text): errors.append('embedded_media')
-            if p.suffix=='.md' and re.search(r'!?\[[^\]]*\]\((?!https?://|#)[^)]+\.(?:jpe?g|png|mp4|wav|webp|srt|gif|mp3|mkv|mov)(?:[^)]*)\)',text,re.I): errors.append('local_media_link')
+            if p.suffix.lower()=='.md' and re.search(r'!?\[[^\]]*\]\((?!https?://|#)[^)]+\.(?:jpe?g|png|mp4|wav|webp|srt|gif|mp3|mkv|mov)(?:[^)]*)\)',text,re.I): errors.append('local_media_link')
     if (job/'state.json').exists() and read(job/'state.json').get('media_retired'):
-        if any(p.is_file() and p.suffix not in ('.md','.json') for p in job.rglob('*')): errors.append('non_text_residual')
+        if any(p.is_file() and p.suffix.lower() not in ('.md','.json') for p in job.rglob('*')): errors.append('non_text_residual')
     return {'valid':not errors,'errors':errors}
 
 def finalize(w,a):
@@ -478,8 +538,6 @@ def finalize(w,a):
     v=validate(job)
     if not v['valid']: raise ValueError(str(v))
     errors=clean_owned(w,job)
-    leftovers=[str(f.relative_to(job)) for f in job.rglob('*') if f.is_file() and f.suffix not in ('.md','.json')]
-    errors += [{'path':s,'reason':'Unregistered non-text file; retained for host review'} for s in leftovers]
     state(job,'cleanup_pending' if errors else 'completed',media_retired=not errors); write(job/'validation.json',v); return {'validation':v,'cleanup_errors':errors}
 
 def cleanup(w):
@@ -494,8 +552,14 @@ def cleanup(w):
         if not (job/'state.json').exists() or not (job/'ownership.json').exists(): continue
         s=read(job/'state.json')
         if s['status']=='processing': state(job,'interrupted'); continue
+        # Previous versions could leave a failure deadline on a recovered job.
+        if s['status'] not in ('failed','interrupted','cleanup_pending','abandoned') or s.get('media_retired'):
+            continue
         if s.get('expires_at') and datetime.fromisoformat(s['expires_at'])<=datetime.now(timezone.utc):
-            errs=clean_owned(w,job); state(job,'cleanup_pending' if errs else 'expired_media_cleaned'); results.append({'job':job.name,'errors':errs})
+            errs=clean_owned(w,job)
+            outcome='cleanup_pending' if errs else 'expired_media_cleaned'
+            state(job,'abandoned' if s['status']=='abandoned' else outcome,media_retired=not errs)
+            results.append({'job':job.name,'errors':errs})
     return results
 
 def migrate(w,apply=False):

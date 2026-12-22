@@ -1,13 +1,51 @@
-[English](README.en.md) · 简体中文
-
-> **v2.5.1 候选**：首启固定流程、Chrome／Edge 平台选择、Key 等待及故障手册已进入候选；异机普通安装和新聊天验证通过后发布。普通安装配置完成即收尾。
-
-![douyin-agent：看懂视频，留下知识](docs/assets/hero-zh.png)
-
 # douyin-agent
+
+[English](README.en.md) · [产品与用法](https://yuxuan6426.github.io/douyin-agent/) · [检索与复用](docs/agent.md) · [Agent](AGENTS.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/reuse/cover-zh-dark.svg">
+  <img src="docs/reuse/cover-zh-light.svg" width="100%" alt="视频与图文证据复核 · 301.640 — 308.720 s">
+</picture>
 
 由 Codex、WorkBuddy 等桌面 Agent 编排的多平台视频与图文理解技能。提供主题、分享链接或本地素材，核对作品、取得完整媒体，交给火山 Agent Plan 转写和理解，复核后留下 Markdown/JSON 并清理任务媒体。
 
+## 给视频和图文笔记留下可核对的出处
+
+从一条讲解追到它出现的画面、原生语音区间或图片序号。对照三份公开复核记录，存下一条带出处的 Markdown 引用，再看交付时哪些文件会留下。
+
+**不需要账号即可试用**　[核对语音时间](https://yuxuan6426.github.io/douyin-agent/#clocks) · [下载一条引用](https://yuxuan6426.github.io/douyin-agent/#evidence) · [试六种清理情形](https://yuxuan6426.github.io/douyin-agent/#retain) · [离线说明](docs/evidence.md)
+
+在当前源码根目录用 Python 3.10 及以上版本查询，无需安装依赖。第一条列出 15 条已公开证据，后两条分别给出语音和画面记录。
+
+```sh
+python scripts/read_case.py
+python scripts/read_case.py long speech-56
+python scripts/read_case.py long f00065 --markdown
+```
+
+<details><summary>复制复核任务给 Agent</summary>
+
+> 使用 https://github.com/yuxuan6426/douyin-agent 的本地副本。先读 AGENTS.md，保留已有改动。在仓库根目录运行 `python scripts/reuse.py show speech`。用音频块偏移和原生字段复算第 56 段。对照 f00065，分开标注两种时间。附上命令、源文件和行号，标明未核实项。只查看公开摘要，保持离线。不登录、不取原媒体、不调用付费服务或清理真实工作区。
+
+本地检索仅需 Python 3.10+，无需联网。
+
+```sh
+python scripts/reuse.py list
+python scripts/reuse.py show speech
+python scripts/read_case.py long speech-56
+```
+
+语音为 301.640–308.720 秒，抽帧在 308.084 秒。 [查看源文件](https://github.com/yuxuan6426/douyin-agent/blob/main/docs/cases/long.json#L77)
+
+[agent.json](agent.json) · [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [任务与验证](docs/agent.md)
+
+</details>
+
+## 处理自己的素材
+
+> **v2.5.1 候选版**　首启顺序、浏览器选择、本地填写密钥和故障手册均在验证中。普通安装完成配置即收尾。正式发布前仍需异机安装和新聊天验证。
+
+![douyin-agent：看懂视频，留下知识](docs/assets/hero-zh.png)
 
 支持抖音、YouTube、小红书、TikTok、哔哩哔哩视频与公开图文；B 站支持指定分 P。媒体经免费解析站获取，账号用于浏览和作品核对。
 
@@ -125,13 +163,13 @@ J --> K["Clean only owned inactive task files"]
 
 ## 案例与验证范围
 
-[短视频](docs/cases/short.zh.md)、[长视频](docs/cases/long.zh.md)、[图文](docs/cases/note.zh.md) 保留历史真实案例摘要。当前版本的离线、终端、浏览器、云调用及异机范围分别记录于[验收索引](wiki/shared/acceptance/overview.md)。TikTok 本轮未实测；获取受平台和来源实际条件限制。
+[短视频](docs/cases/short.zh.md)、[长视频](docs/cases/long.zh.md)、[图文](docs/cases/note.zh.md) 保留历史真实案例摘要。当前版本的离线、终端、浏览器、云调用及异机范围分别记录于[验收索引](wiki/shared/acceptance/overview.md)。TikTok 的这一轮验证仍未完成；获取受平台和来源实际条件限制。
 
 ## Agent 文档与许可
 
 [AGENTS.md](AGENTS.md)、[SKILL.md](SKILL.md)、[机器索引](docs/agent/index.json)、[llms.txt](llms.txt) 按意图路由。[OKF Wiki](wiki/index.md) 提供分块知识，私有案例留本地。原创代码采用 [MIT](LICENSE)，依赖见[第三方说明](THIRD_PARTY_NOTICES.md)；第三方作品保留其原有权利。
 
-本轮本机已通过抖音、YouTube、小红书及B站视频／指定分P／图文的解析站取得、理解、复核与清理；完整浏览播放证据单列。跨Chrome/Edge真实组合、WorkBuddy真实桥接修复与v2.5.0异机从零安装仍待验收，见[v2.5.0记录](wiki/shared/acceptance/v25.md)。
+v2.5.0 的本机记录覆盖抖音、YouTube、小红书及B站视频／指定分P／图文的解析站取得、理解、复核与清理；完整浏览播放证据单列。跨Chrome/Edge真实组合、WorkBuddy真实桥接修复与v2.5.0异机从零安装仍待验收，见[v2.5.0记录](wiki/shared/acceptance/v25.md)。
 
 
 v2.5.1 运行候选提供请求阶段诊断、正式恢复入口、解析文件回执与有界依赖分段恢复。参见[本轮映射](wiki/shared/acceptance/runfix-v251.md)及[请求恢复手册](wiki/zh-CN/operations/recovery.md)。候选验证与正式发布分别记录，v2.5.1 尚未打标签。

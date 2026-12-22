@@ -78,6 +78,12 @@ Do not claim completion after integrity failures, plan changes, pending requests
 Read the completed report; return to [acquisition](acquisition.md) for new visual questions or [recovery](recovery.md) for failures.
 
 
+## Reading and recovery
+
+Practice with [15 published evidence entries](../../../docs/evidence.en.md). Global speech time equals the chunk offset in seconds plus the native milliseconds divided by 1,000. Records marked `native_plus_offset` must reproduce that clock. Record frame locations separately. Blank reports, malformed segments and invalid observation files block finalization.
+
+Once a failed job returns to `review_ready`, the previous failure deadline no longer applies. Its media stays available for review. Inspecting a failed job does not extend the deadline. Check both `state.json` and `cleanup.json`. Preserve changes and unknown files when handling `cleanup_pending`. Successful expiry cleanup leaves the receipt stable on subsequent checks.
+
 ## New acquisition receipt
 
 For a public work use `route=parser`, `provider`, `host`, `round_id` after recording its provider attempt. For user import use `route=user_import` and preserve originals.

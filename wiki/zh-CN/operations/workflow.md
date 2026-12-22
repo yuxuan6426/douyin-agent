@@ -78,6 +78,12 @@
 继续读取完成报告；新画面问题回到 [取得作品](acquisition.md)，异常进入 [恢复指南](recovery.md)。
 
 
+## 交付后查阅与恢复
+
+对照 [15 条公开证据](../../../docs/evidence.md)可先练习复核。全局语音区间按音频块偏移秒数加原生毫秒数除以 1000 得到。带有 `native_plus_offset` 标记的记录须能复算。画面时刻单独记录。空报告、无效的分段或观察文件会阻止交付。
+
+失败任务重新进入 `review_ready` 后，原失败期限失效，素材保留待复核。仅查看失败任务不会延期。核对 `state.json` 和 `cleanup.json`，处理 `cleanup_pending` 时保留改动或未知文件。到期清理完成后重复执行不会刷新回执。
+
 ## 新取得回执
 
 公开作品填写 `route=parser`、`provider`、`host` 和 `round_id`，先记录来源尝试；用户导入填写 `route=user_import` 并保留原件。

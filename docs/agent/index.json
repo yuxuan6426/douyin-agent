@@ -6,7 +6,12 @@
     "repository": "../../AGENTS.md",
     "install": "../../AGENT_INSTALL.md",
     "skill": "../../SKILL.md",
-    "llms": "../../llms.txt"
+    "llms": "../../llms.txt",
+    "lookup": "../../agent.json",
+    "context": "../../llms-full.txt",
+    "case_reader": "../../scripts/read_case.py",
+    "evidence_zh": "../evidence.md",
+    "evidence_en": "../evidence.en.md"
   },
   "path_base": "directory_containing_this_index",
   "guides": [

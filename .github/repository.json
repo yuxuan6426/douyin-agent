@@ -1,0 +1,22 @@
+{
+  "repository": "yuxuan6426/douyin-agent",
+  "homepage": "https://yuxuan6426.github.io/douyin-agent/",
+  "description": "让 Codex 理解抖音视频与图文，保留可追溯知识，清理临时媒体。 Evidence-based Douyin understanding with Volcengine Agent Plan.",
+  "topics": [
+    "ai-agents",
+    "codex",
+    "douyin",
+    "python",
+    "video-analysis",
+    "video-transcription",
+    "media-analysis",
+    "multimodal",
+    "speech-recognition",
+    "image-analysis",
+    "video-summarization",
+    "evidence",
+    "agent-skills",
+    "markdown",
+    "ffmpeg"
+  ]
+}

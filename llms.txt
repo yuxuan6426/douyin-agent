@@ -43,3 +43,19 @@ Platform controls / 控件: docs/agent/zh-CN/platforms.md | docs/agent/en/platfo
 - File transfer: wiki/en/operations/transfer.md; wiki/zh-CN/operations/transfer.md
 - Host recovery: wiki/en/operations/runtime-host.md; wiki/zh-CN/operations/runtime-host.md
 - Runtime coverage: wiki/shared/acceptance/runfix-v251.md
+
+## 离线检索 / Offline retrieval
+
+> Trace a claim to a sampled frame, timed speech or a numbered image. Inspect three published reviews, save a Markdown citation and check which files remain after handoff.
+
+- [Repository](https://github.com/yuxuan6426/douyin-agent)
+- [中英文任务指南](https://yuxuan6426.github.io/douyin-agent/)
+- [English guide](https://yuxuan6426.github.io/douyin-agent/?lang=en)
+- [Instructions](https://raw.githubusercontent.com/yuxuan6426/douyin-agent/main/AGENTS.md)
+- [Task metadata](https://yuxuan6426.github.io/douyin-agent/agent.json)
+- [Extended context](https://yuxuan6426.github.io/douyin-agent/llms-full.txt)
+
+从一条讲解追到它出现的画面、原生语音区间或图片序号。对照三份公开复核记录，存下一条带出处的 Markdown 引用，再看交付时哪些文件会留下。
+
+Python 3.10+ · python scripts/reuse.py list · python scripts/reuse.py show speech
+只查看公开摘要，保持离线。不登录、不取原媒体、不调用付费服务或清理真实工作区。 Use published records offline. Avoid login, media acquisition, paid calls and cleanup of real workspaces.

@@ -122,7 +122,7 @@
   {
     "manager": "pip",
     "name": "requests",
-    "version": "2.32.5",
+    "version": "2.34.2",
     "license": "Apache-2.0",
     "classifiers": [
       "License :: OSI Approved :: Apache Software License"
@@ -131,14 +131,14 @@
   {
     "manager": "pip",
     "name": "python-dotenv",
-    "version": "1.2.1",
+    "version": "1.2.4",
     "license": "BSD-3-Clause",
     "classifiers": []
   },
   {
     "manager": "pip",
     "name": "pillow",
-    "version": "12.0.0",
+    "version": "13.0.0",
     "license": "MIT-CMU",
     "classifiers": []
   },
